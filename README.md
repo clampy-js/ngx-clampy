@@ -4,33 +4,26 @@ Angular directive that clamps an element's content with an ellipsis. It keeps th
 
 ## Compatibility
 
-Version 8 is a future-major migration to Angular 22. It supports Angular `>=22.0.0 <23.0.0`, Node `>=24.15.0 <25`, and pnpm 10.8.1. This is an intentional peer-range narrowing from the Angular 8-era package; Angular 8–21 applications must remain on their compatible ngx-clampy release and migrate to Angular 22 before upgrading. The peer change is not a patch-level compatibility claim.
+Version 9.0.0 is a separate major release for Angular 22. It supports Angular `>=22.0.0 <23.0.0`, Node `>=24.15.0 <25`, and pnpm 10.8.1. The Angular peer range is intentionally narrowed from the Angular 8-era package; Angular 8–21 applications must migrate to Angular 22 before upgrading. This is a major-release migration requirement, not a patch-level compatibility claim.
 
-## Local development
-
-Use Node 24.15.0 (`.nvmrc`) and the pinned pnpm version. The demo application remains in `src/` and imports the library through its workspace path.
+## Installation
 
 ```sh
-pnpm install
-pnpm start
-pnpm test:behavior
-pnpm build
-pnpm build:lib
+pnpm add @clampy-js/ngx-clampy
 ```
 
-`test:behavior` runs the directive behavior test with Angular's maintained Vitest builder. `build:lib` produces the Angular Package Format library under `dist/clampy-js/ngx-clampy`. The library uses Angular's official `@angular/build:library` builder (the maintained CLI integration for ng-packagr/APF).
+Import `ClampyModule` into the Angular module that uses the directive:
 
-## Production package checks
+```ts
+import { ClampyModule } from '@clampy-js/ngx-clampy';
 
-The production package contains only runtime dependencies: `@clampy-js/clampy` is bundled as a package dependency; Angular and `element-resize-detector` are peer dependencies. Build and pack the exact library output with:
-
-```sh
-pnpm pack:lib
+@NgModule({
+  imports: [ClampyModule]
+})
+export class FeatureModule {}
 ```
 
-The generated tarball can then be installed into a supported Angular 22 consumer and built. CI performs the source behavior test, demo build, and library build. A staged publish workflow is deliberately not included; no direct publish or npm OIDC setup is claimed.
-
-## API example
+## Usage
 
 ```html
 <p [clampy]="3"
@@ -40,4 +33,4 @@ The generated tarball can then be installed into a supported Angular 22 consumer
 </p>
 ```
 
-The directive also accepts a CSS size (`px`/`em`) or `auto` as the clamp value.
+The directive also accepts a CSS size (`px`/`em`) or `auto` as the clamp value. See the repository maintainer guide for local development, APF builds, packed-consumer verification, and release safeguards.

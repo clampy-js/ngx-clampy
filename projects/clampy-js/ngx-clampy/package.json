@@ -1,6 +1,6 @@
 {
   "name": "@clampy-js/ngx-clampy",
-  "version": "8.0.0",
+  "version": "9.0.0",
   "description": "Using clampy-js/clampy: Angular directive that clamps an HTML element by adding ellipsis to it if the content inside is too long.",
   "license": "MIT",
   "repository": "https://github.com/clampy-js/ngx-clampy.git",
