@@ -1,6 +1,7 @@
 {
   "$schema": "./node_modules/@angular/cli/lib/config/schema.json",
   "version": 1,
+  "cli": { "packageManager": "pnpm" },
   "newProjectRoot": "projects",
   "projects": {
     "ngx-clampy": {
@@ -9,111 +10,49 @@
       "projectType": "application",
       "architect": {
         "build": {
-          "builder": "@angular-devkit/build-angular:browser",
+          "builder": "@angular/build:application",
           "options": {
-            "outputPath": "dist",
-            "index": "src/index.html",
-            "main": "src/main.ts",
+            "browser": "src/main.ts",
             "tsConfig": "src/tsconfig.app.json",
-            "polyfills": "src/polyfills.ts",
-            "assets": [
-              "src/assets",
-              "src/favicon.ico"
-            ],
-            "styles": [
-              "src/styles.css"
-            ],
-            "scripts": []
+            "polyfills": ["zone.js"],
+            "assets": ["src/assets", "src/favicon.ico"],
+            "styles": ["src/styles.css"]
           },
           "configurations": {
             "production": {
-              "optimization": true,
               "outputHashing": "all",
               "sourceMap": false,
-              "extractCss": true,
-              "namedChunks": false,
-              "aot": true,
-              "extractLicenses": true,
-              "vendorChunk": false,
-              "buildOptimizer": true,
               "fileReplacements": [
                 {
                   "replace": "src/environments/environment.ts",
                   "with": "src/environments/environment.prod.ts"
                 }
               ]
+            },
+            "development": {
+              "optimization": false,
+              "extractLicenses": false,
+              "sourceMap": true
             }
-          }
+          },
+          "defaultConfiguration": "production"
         },
         "serve": {
-          "builder": "@angular-devkit/build-angular:dev-server",
-          "options": {
-            "browserTarget": "ngx-clampy:build"
-          },
+          "builder": "@angular/build:dev-server",
           "configurations": {
-            "production": {
-              "browserTarget": "ngx-clampy:build:production"
-            }
-          }
-        },
-        "extract-i18n": {
-          "builder": "@angular-devkit/build-angular:extract-i18n",
-          "options": {
-            "browserTarget": "ngx-clampy:build"
-          }
+            "production": { "buildTarget": "ngx-clampy:build:production" },
+            "development": { "buildTarget": "ngx-clampy:build:development" }
+          },
+          "defaultConfiguration": "development"
         },
         "test": {
-          "builder": "@angular-devkit/build-angular:karma",
+          "builder": "@angular/build:unit-test",
           "options": {
-            "main": "src/test.ts",
-            "karmaConfig": "./karma.conf.js",
-            "polyfills": "src/polyfills.ts",
+            "runner": "vitest",
             "tsConfig": "src/tsconfig.spec.json",
-            "scripts": [],
-            "styles": [
-              "src/styles.css"
-            ],
-            "assets": [
-              "src/assets",
-              "src/favicon.ico"
-            ]
-          }
-        },
-        "lint": {
-          "builder": "@angular-devkit/build-angular:tslint",
-          "options": {
-            "tsConfig": [
-              "src/tsconfig.app.json",
-              "src/tsconfig.spec.json"
-            ],
-            "exclude": [
-              "**/node_modules/**"
-            ]
-          }
-        }
-      }
-    },
-    "ngx-clampy-e2e": {
-      "root": "",
-      "sourceRoot": "",
-      "projectType": "application",
-      "architect": {
-        "e2e": {
-          "builder": "@angular-devkit/build-angular:protractor",
-          "options": {
-            "protractorConfig": "./protractor.conf.js",
-            "devServerTarget": "ngx-clampy:serve"
-          }
-        },
-        "lint": {
-          "builder": "@angular-devkit/build-angular:tslint",
-          "options": {
-            "tsConfig": [
-              "e2e/tsconfig.e2e.json"
-            ],
-            "exclude": [
-              "**/node_modules/**"
-            ]
+            "polyfills": ["zone.js"],
+            "include": ["src/**/*.spec.ts"],
+            "watch": false
           }
         }
       }
@@ -122,51 +61,27 @@
       "root": "projects/clampy-js/ngx-clampy",
       "sourceRoot": "projects/clampy-js/ngx-clampy/src",
       "projectType": "library",
-      "prefix": "",
       "architect": {
         "build": {
-          "builder": "@angular-devkit/build-ng-packagr:build",
+          "builder": "@angular/build:library",
           "options": {
             "tsConfig": "projects/clampy-js/ngx-clampy/tsconfig.lib.json",
-            "project": "projects/clampy-js/ngx-clampy/ng-package.json"
-          },
-          "configurations": {
-            "production": {
-              "project": "projects/clampy-js/ngx-clampy/ng-package.prod.json"
-            }
+            "outputPath": "dist/clampy-js/ngx-clampy",
+            "allowedNonPeerDependencies": ["@clampy-js/clampy"]
           }
         },
         "test": {
-          "builder": "@angular-devkit/build-angular:karma",
+          "builder": "@angular/build:unit-test",
           "options": {
-            "main": "projects/clampy-js/ngx-clampy/src/test.ts",
+            "runner": "vitest",
+            "buildTarget": "@clampy-js/ngx-clampy:build",
             "tsConfig": "projects/clampy-js/ngx-clampy/tsconfig.spec.json",
-            "karmaConfig": "projects/clampy-js/ngx-clampy/karma.conf.js"
-          }
-        },
-        "lint": {
-          "builder": "@angular-devkit/build-angular:tslint",
-          "options": {
-            "tsConfig": [
-              "projects/clampy-js/ngx-clampy/tsconfig.lib.json",
-              "projects/clampy-js/ngx-clampy/tsconfig.spec.json"
-            ],
-            "exclude": [
-              "**/node_modules/**"
-            ]
+            "polyfills": ["zone.js"],
+            "include": ["projects/clampy-js/ngx-clampy/src/**/*.spec.ts"],
+            "watch": false
           }
         }
       }
-    }
-  },
-  "defaultProject": "ngx-clampy",
-  "schematics": {
-    "@schematics/angular:component": {
-      "prefix": "",
-      "styleext": "css"
-    },
-    "@schematics/angular:directive": {
-      "prefix": ""
     }
   }
 }

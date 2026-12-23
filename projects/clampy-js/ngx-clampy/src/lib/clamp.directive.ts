@@ -15,8 +15,6 @@ import {
 import { DomSanitizer } from '@angular/platform-browser';
 import * as clampy_ from '@clampy-js/clampy/dist/clampy.umd.js';
 import * as elementResizeDetectorMaker_ from 'element-resize-detector';
-import isEmpty from 'lodash-es/isEmpty';
-import isNil from 'lodash-es/isNil';
 
 // https://github.com/rollup/rollup/issues/670#issuecomment-284621537
 const clampy: any = (<any>clampy_).default || clampy_;
@@ -24,6 +22,7 @@ const elementResizeDetectorMaker: any =
   (<any>elementResizeDetectorMaker_).default || elementResizeDetectorMaker_;
 
 @Directive({
+  standalone: false,
   // tslint:disable-next-line:directive-selector
   selector: '[clampy]'
 })
@@ -39,7 +38,7 @@ export class ClampDirective implements AfterViewInit, OnChanges, OnDestroy {
    * @type string
    * @memberof ClampDirective
    */
-  @Input() public clampy: string;
+  @Input() public clampy: string | number = 'auto';
 
   /*
      * Sometimes you need to apply an ellipsis on HTML content. The prefered Angular way to usually do this is to bind the
@@ -52,7 +51,7 @@ export class ClampDirective implements AfterViewInit, OnChanges, OnDestroy {
      * @type string
      * @memberof ClampDirective
      */
-  @Input() public clampyContent: string;
+  @Input() public clampyContent?: string;
 
   /*
    * The character to insert at the end of the HTML element after truncation is
@@ -61,7 +60,7 @@ export class ClampDirective implements AfterViewInit, OnChanges, OnDestroy {
    * @type string
    * @memberof ClampDirective
    */
-  @Input() public clampyTruncationCharacter: string;
+  @Input() public clampyTruncationCharacter?: string;
 
   /*
    * A string of HTML to insert before the truncation character.
@@ -70,7 +69,7 @@ export class ClampDirective implements AfterViewInit, OnChanges, OnDestroy {
    * @type string
    * @memberof ClampDirective
    */
-  @Input() public clampyTruncationHTML: string;
+  @Input() public clampyTruncationHTML?: string;
 
   /*
    * The original content before any ellipsis applied.
@@ -90,7 +89,7 @@ export class ClampDirective implements AfterViewInit, OnChanges, OnDestroy {
   @Output()
   public isClamped: EventEmitter<boolean> = new EventEmitter<boolean>();
 
-  private initialContent: string;
+  private initialContent?: string;
   private resizeDetector = elementResizeDetectorMaker({ strategy: 'scroll' });
   private element: HTMLElement;
 
@@ -100,7 +99,7 @@ export class ClampDirective implements AfterViewInit, OnChanges, OnDestroy {
   }
 
   constructor(
-    private elementRef: ElementRef,
+    private elementRef: ElementRef<HTMLElement>,
     private renderer: Renderer2,
     private sanitizer: DomSanitizer
   ) {
@@ -114,7 +113,7 @@ export class ClampDirective implements AfterViewInit, OnChanges, OnDestroy {
     });
   }
 
-  ngOnChanges(changes: SimpleChanges) {
+  ngOnChanges(changes: SimpleChanges): void {
     if (changes.clampy || changes.clampyContent || changes.clampyTruncationCharacter || changes.clampyTruncationHTML) {
       this.doClampElement(this.element);
     }
@@ -125,16 +124,14 @@ export class ClampDirective implements AfterViewInit, OnChanges, OnDestroy {
   }
 
   private setInitialContent(): void {
-    if (isNil(this.initialContent)) {
-      if (isNil(this.clampyContent)) {
-        this.initialContent = isEmpty(this.element.innerHTML)
-          ? undefined
-          : this.element.innerHTML.trim();
+    if (this.initialContent === undefined) {
+      if (this.clampyContent === undefined) {
+        this.initialContent = this.element.innerHTML.trim() || undefined;
       } else {
         this.initialContent = this.sanitizer.sanitize(
           SecurityContext.HTML,
           this.clampyContent.trim()
-        );
+        ) ?? undefined;
       }
     }
   }
@@ -144,7 +141,7 @@ export class ClampDirective implements AfterViewInit, OnChanges, OnDestroy {
     // Element-resize-detector adds an inner div to monitor
     // it's scroll events.
     // The process of truncating the text for ellipsis removes this div, so we need to remove and readd it
-    const scrollNode: Element = this.element.querySelector(
+    const scrollNode = this.element.querySelector<Element>(
       '.erd_scroll_detection_container'
     );
     if (scrollNode) {
@@ -156,7 +153,7 @@ export class ClampDirective implements AfterViewInit, OnChanges, OnDestroy {
 
     // Set back the element content to the original before clamping.
     // This is necessary when the container grows back.
-    if (!isNil(this.initialContent)) {
+    if (this.initialContent !== undefined) {
       this.element.innerHTML = this.initialContent;
       this.clampElement(this.element);
     }
@@ -172,7 +169,7 @@ export class ClampDirective implements AfterViewInit, OnChanges, OnDestroy {
     let truncationHTML = '';
 
     if (this.clampy) {
-      clampSize = this.clampy;
+      clampSize = String(this.clampy);
     }
 
     if (this.clampyTruncationCharacter) {
