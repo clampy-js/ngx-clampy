@@ -4,7 +4,7 @@ import { describe, expect, it, vi } from 'vitest';
 import { ClampDirective } from './clamp.directive';
 
 describe('ClampDirective', () => {
-  it('preserves the original API and emits the original content when clamping', () => {
+  it.each([false, true])('emits the original content when reporting is %s', (report) => {
     const element = document.createElement('p');
     element.innerHTML = 'A long piece of content that needs truncation.';
     Object.defineProperty(element, 'clientHeight', { configurable: true, value: 20 });
@@ -22,7 +22,11 @@ describe('ClampDirective', () => {
     } as unknown as DomSanitizer;
     const directive = new ClampDirective(new ElementRef(element), renderer, sanitizer);
     directive.clampy = 1;
-    vi.spyOn(window, 'getComputedStyle').mockImplementation(() => ({
+    if (report) {
+      directive.clampySearch = 'binary';
+      directive.clampyReportDidClamp = true;
+    }
+    const computedStyle = vi.spyOn(window, 'getComputedStyle').mockImplementation(() => ({
       getPropertyValue: (property: string) =>
         property === 'line-height' ? '20px' : property === 'font-size' ? '16px' : ''
     }) as CSSStyleDeclaration);
@@ -32,9 +36,13 @@ describe('ClampDirective', () => {
     directive.originalContent.subscribe(value => (original = value));
     directive.isClamped.subscribe(value => (isClamped = value));
 
-    directive.ngOnChanges({
-      clampy: new SimpleChange(undefined, 1, true)
-    });
+    try {
+      directive.ngOnChanges(report
+        ? { clampyReportDidClamp: new SimpleChange(undefined, true, true) }
+        : { clampy: new SimpleChange(undefined, 1, true) });
+    } finally {
+      computedStyle.mockRestore();
+    }
 
     expect(original).toBe('A long piece of content that needs truncation.');
     expect(isClamped).toBe(true);

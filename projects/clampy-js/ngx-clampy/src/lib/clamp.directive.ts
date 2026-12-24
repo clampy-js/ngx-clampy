@@ -71,6 +71,9 @@ export class ClampDirective implements AfterViewInit, OnChanges, OnDestroy {
    */
   @Input() public clampyTruncationHTML?: string;
 
+  @Input() public clampySearch?: 'linear' | 'binary';
+  @Input() public clampyReportDidClamp?: boolean;
+
   /*
    * The original content before any ellipsis applied.
    *
@@ -114,7 +117,8 @@ export class ClampDirective implements AfterViewInit, OnChanges, OnDestroy {
   }
 
   ngOnChanges(changes: SimpleChanges): void {
-    if (changes.clampy || changes.clampyContent || changes.clampyTruncationCharacter || changes.clampyTruncationHTML) {
+    if (changes.clampy || changes.clampyContent || changes.clampyTruncationCharacter ||
+        changes.clampyTruncationHTML || changes.clampySearch || changes.clampyReportDidClamp) {
       this.doClampElement(this.element);
     }
   }
@@ -187,7 +191,9 @@ export class ClampDirective implements AfterViewInit, OnChanges, OnDestroy {
       // Clampy will try to use native clamp if available in the browser
       // however this can leads to unexpected results so we need to explicitely
       // disable it.
-      useNativeClamp: false
+      useNativeClamp: false,
+      ...(this.clampySearch !== undefined && { search: this.clampySearch }),
+      ...(this.clampyReportDidClamp === true && { reportDidClamp: true })
     };
 
     // Set the opactity to 0 to avoid content to flick when clamping.
@@ -197,7 +203,10 @@ export class ClampDirective implements AfterViewInit, OnChanges, OnDestroy {
     // Set the opacity back to 1 now that the content is clamped.
     this.renderer.setStyle(element, 'opacity', 1);
 
-    if (result.clamped && result.original !== result.clamped) {
+    const didClamp = this.clampyReportDidClamp === true
+      ? result.didClamp
+      : Boolean(result.clamped && result.original !== result.clamped);
+    if (didClamp) {
       this.originalContent.emit(result.original);
       this.isClamped.emit(true);
     } else {
