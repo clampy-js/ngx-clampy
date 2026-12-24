@@ -10,7 +10,7 @@
   },
   "sideEffects": false,
   "dependencies": {
-    "@clampy-js/clampy": "1.0.11"
+    "@clampy-js/clampy": "2.0.0"
   },
   "peerDependencies": {
     "@angular/common": ">=22.0.0 <23.0.0",

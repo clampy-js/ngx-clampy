@@ -21,8 +21,8 @@ importers:
         specifier: 22.3.4
         version: 22.3.4(@angular/common@22.3.4(@angular/core@22.3.4(@angular/compiler@22.3.4)(rxjs@7.8.2)(zone.js@0.16.0))(rxjs@7.8.2))(@angular/compiler@22.3.4)(@angular/core@22.3.4(@angular/compiler@22.3.4)(rxjs@7.8.2)(zone.js@0.16.0))(@angular/platform-browser@22.3.4(@angular/common@22.3.4(@angular/core@22.3.4(@angular/compiler@22.3.4)(rxjs@7.8.2)(zone.js@0.16.0))(rxjs@7.8.2))(@angular/core@22.3.4(@angular/compiler@22.3.4)(rxjs@7.8.2)(zone.js@0.16.0)))
       '@clampy-js/clampy':
-        specifier: 1.0.11
-        version: 1.0.11
+        specifier: 2.0.0
+        version: 2.0.0
       element-resize-detector:
         specifier: 1.2.4
         version: 1.2.4
@@ -327,8 +327,8 @@ packages:
   '@bufbuild/protobuf@2.17.0':
     resolution: {integrity: sha512-hcPkSz6D7MiTU/5VBBhK+kxaYDoOdQ6yJRFJ3kS8Nydp+VZXfg1vrpABKPNod8bXMufsVCmiUJVIKFzCzta4uw==}
 
-  '@clampy-js/clampy@1.0.11':
-    resolution: {integrity: sha512-Xzuvm8dwoB4ZbYc354MhdU0eg3feV83Le6veCQZDxQ3mnw/zrvNmiU8JfiOOWeMUzsrSowrjRwJuEB5YQsFYyw==}
+  '@clampy-js/clampy@2.0.0':
+    resolution: {integrity: sha512-UffgT0U8Wfbd0GflX6u3xLiw9tkk/8SWJFT6T77bMtm9lhNQmAfUh+aF66PgVIX/TSBJzKJtEOvmNYTT34Nvxg==}
     engines: {node: '>=18.0.0'}
 
   '@emnapi/core@2.0.0-alpha.6':
@@ -3214,7 +3214,7 @@ snapshots:
 
   '@bufbuild/protobuf@2.17.0': {}
 
-  '@clampy-js/clampy@1.0.11': {}
+  '@clampy-js/clampy@2.0.0': {}
 
   '@emnapi/core@2.0.0-alpha.6':
     dependencies:

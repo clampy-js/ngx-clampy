@@ -23,7 +23,7 @@
     "@angular/core": "22.3.4",
     "@angular/platform-browser": "22.3.4",
     "@angular/platform-browser-dynamic": "22.3.4",
-    "@clampy-js/clampy": "1.0.11",
+    "@clampy-js/clampy": "2.0.0",
     "element-resize-detector": "1.2.4",
     "rxjs": "7.8.2",
     "tslib": "2.9.1",

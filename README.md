@@ -33,4 +33,19 @@ export class FeatureModule {}
 </p>
 ```
 
-The directive also accepts a CSS size (`px`/`em`) or `auto` as the clamp value. See the repository maintainer guide for local development, APF builds, packed-consumer verification, and release safeguards.
+The directive also accepts a CSS size (`px`/`em`) or `auto` as the clamp value.
+
+### Opt into faster search or truncation reporting
+
+```html
+<p [clampy]="3"
+   clampySearch="binary"
+   [clampyReportDidClamp]="true"
+   (isClamped)="clamped = $event">
+  Long plain text goes here.
+</p>
+```
+
+Use `clampySearch="binary"` for plain text whose height cannot increase as it gets shorter. The default is linear search. Set `[clampyReportDidClamp]="true"` to have the existing `isClamped` output use the core library's `didClamp` flag. Without it, `isClamped` keeps its original behavior. You can use either option independently.
+
+See the repository maintainer guide for local development, APF builds, packed-consumer verification, and release safeguards.
